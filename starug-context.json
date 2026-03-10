@@ -1,0 +1,220 @@
+{
+  "projekt": {
+    "name": "starug",
+    "titel": "StaRUG-Risikofrüherkennungssystem für Transportbetriebe",
+    "beschreibung": "Stochastisches Insolvenz-Frühwarnsystem nach §1 StaRUG. Monte Carlo Simulation mit Gauß-Copula, Log-Normal, Compound-Poisson und Sprungdiffusion. Öffentliche Demo-Seite als Lead-Generator für FSA24 Versicherungsmakler.",
+    "zielordner": "/home/obelixx/Dropbox/claude/STARUG-Analyse/starug",
+    "status": "Konzept + Demo-Komponente fertig, Projekt-Setup ausstehend",
+    "betreiber": "FSA24 — Klaus Arnold (Dipl.-Phys.), Dresden",
+    "website": "fsa24.de",
+    "philosophie": "Kein Beratungsprodukt. Glaubwürdigkeit durch Transparenz, Überprüfbarkeit und akribische Dokumentation. Haftung für Parameterwahl liegt beim Mandanten."
+  },
+
+  "tech_stack": {
+    "frontend": "React 18 + TypeScript + Vite",
+    "styling": "Tailwind CSS",
+    "charts": "Recharts",
+    "backend": "Supabase (Auth + PostgreSQL + Storage)",
+    "deployment": "VPS oder fsa24.de (alternativ Vercel)",
+    "pdf_export": "geplant Phase 4"
+  },
+
+  "claude_code_setup_befehle": [
+    "cd /home/obelixx/Dropbox/claude/STARUG-Analyse",
+    "npm create vite@latest starug -- --template react-ts",
+    "cd starug",
+    "npm install",
+    "npm install recharts @supabase/supabase-js",
+    "npm install -D tailwindcss postcss autoprefixer",
+    "npx tailwindcss init -p",
+    "git init",
+    "git add . && git commit -m 'initial setup'"
+  ],
+
+  "mathematik": {
+    "umsatz": {
+      "verteilung": "Log-Normal + Bernoulli-Sprung",
+      "formel": "μ_ln = ln(μ) − σ²/2 · σ_ln = √ln(1+CV²)",
+      "sprung": "Bernoulli(p) · LogNormal(|jump_mean|, 0.4)",
+      "begruendung": "Multiplikativer Prozess — Aitchison & Brown 1957, Black & Scholes 1973",
+      "parameter": ["umsatz_mean", "umsatz_cv", "umsatz_jump_prob", "umsatz_jump_size"]
+    },
+    "diesel": {
+      "verteilung": "Log-Normal via Gauß-Copula",
+      "begruendung": "Rohstoffpreise rechtsschieft, kein negativer Preis — Pindyck 2004",
+      "parameter": ["diesel_anteil", "diesel_cv", "rho_umsatz_diesel"]
+    },
+    "forderungsausfaelle": {
+      "verteilung": "Compound-Poisson × Log-Normal",
+      "formel": "S = Σ Xᵢ · N~Poisson(λ) · Xᵢ~LogNormal",
+      "begruendung": "Aktuarieller Standard für Kreditrisiko — Klugman et al. 2012",
+      "parameter": ["ausfall_lambda", "ausfall_mean_single", "ausfall_cv_single"]
+    },
+    "copula": {
+      "typ": "Gauß-Copula + Cholesky-Zerlegung",
+      "formel": "U = Φ(L·Z) · L=Cholesky(Σ) · Z~N(0,1)³",
+      "korrelationen": {
+        "rho_umsatz_diesel": 0.55,
+        "rho_umsatz_ausfall": -0.40,
+        "rho_diesel_ausfall": 0.10
+      },
+      "begruendung": "Embrechts, McNeil & Straumann 2002 — Tail-Dependence"
+    },
+    "compliance_risiken": {
+      "hgb_407_450": "Compound-Poisson (analog Forderungsausfälle)",
+      "dsgvo": "Bernoulli(p) × min(LogNormal, 0.04·Umsatz)",
+      "iso": "Bernoulli(p) × Pauschalbetrag",
+      "versicherung": "Bernoulli(p) × LogNormal",
+      "agg": "Bernoulli(p) × Pauschalbetrag"
+    },
+    "zufallszahlengenerator": "Box-Muller-Transformation",
+    "phi_inverse": "Acklam-Approximation (Fehler < 1.2e-7)"
+  },
+
+  "default_parameter": {
+    "umsatz_mean": 2400000,
+    "umsatz_cv": 0.18,
+    "umsatz_jump_prob": 0.06,
+    "umsatz_jump_size": 0.22,
+    "diesel_anteil": 0.22,
+    "diesel_cv": 0.25,
+    "personal_anteil": 0.30,
+    "personal_cv": 0.05,
+    "maut_anteil": 0.08,
+    "fix_kosten": 360000,
+    "ausfall_lambda": 3.5,
+    "ausfall_mean_single": 18000,
+    "ausfall_cv_single": 1.8,
+    "hgb_lambda": 2.0,
+    "hgb_mean_schaden": 25000,
+    "dsgvo_prob": 0.04,
+    "dsgvo_mean_bussgeld": 45000,
+    "iso_prob": 0.06,
+    "iso_mean_kosten": 18000,
+    "vers_prob": 0.03,
+    "vers_mean_schaden": 60000,
+    "agg_prob": 0.02,
+    "agg_mean_schaden": 15000,
+    "eigenkapital": 280000,
+    "schulden": 1200000,
+    "zinssatz": 0.055,
+    "tilgung": 180000,
+    "rho_umsatz_diesel": 0.55,
+    "rho_umsatz_ausfall": -0.40,
+    "rho_diesel_ausfall": 0.10,
+    "n_sim": 8000,
+    "n_jahre": 3
+  },
+
+  "risiko_kategorien": [
+    { "id": "umsatz",        "label": "Umsatzrisiken",               "pflicht": true,  "modell": "LogNormal+Sprung" },
+    { "id": "diesel",        "label": "Energiekostenrisiken",        "pflicht": false, "modell": "LogNormal-Copula" },
+    { "id": "personal",      "label": "Personalrisiken",             "pflicht": false, "modell": "Normal" },
+    { "id": "forderung",     "label": "Forderungsausfälle",          "pflicht": false, "modell": "CompoundPoisson" },
+    { "id": "hgb",           "label": "HGB §407-450 / CMR",          "pflicht": false, "modell": "CompoundPoisson" },
+    { "id": "dsgvo",         "label": "DSGVO-Bußgelder",             "pflicht": false, "modell": "Bernoulli×LogNormal" },
+    { "id": "iso",           "label": "ISO-Compliance",              "pflicht": false, "modell": "Bernoulli×Pauschale" },
+    { "id": "versicherung",  "label": "Versicherungs-Obliegenheiten","pflicht": false, "modell": "Bernoulli×LogNormal" },
+    { "id": "diskriminierung","label": "AGG-Verstöße",               "pflicht": false, "modell": "Bernoulli×Pauschale" }
+  ],
+
+  "starug_ampel": [
+    { "klasse": "I",   "label": "GRÜN",         "min": 0,    "max": 0.05, "massnahme": "Kein akuter Handlungsbedarf" },
+    { "klasse": "II",  "label": "GELBGRÜN",     "min": 0.05, "max": 0.10, "massnahme": "Liquiditätspuffer · halbjährliche Neuberechnung" },
+    { "klasse": "III", "label": "GELB",         "min": 0.10, "max": 0.20, "massnahme": "Maßnahmenplan StaRUG §2" },
+    { "klasse": "IV",  "label": "ORANGE",       "min": 0.20, "max": 0.35, "massnahme": "Restrukturierungsberater hinzuziehen" },
+    { "klasse": "V",   "label": "ROT–KRITISCH", "min": 0.35, "max": 1.0,  "massnahme": "§15a InsO Insolvenzantragspflicht prüfen" }
+  ],
+
+  "phasen": {
+    "phase_1_aktuell": {
+      "name": "Öffentliche Demo",
+      "status": "Komponente fertig (React JSX)",
+      "features": [
+        "Monte Carlo 8000 Läufe",
+        "Gauß-Copula Korrelationsstruktur",
+        "Risiko-Konfigurator mit Deaktivierungs-Protokoll",
+        "Methodik-Dokumentation (Akkordeon)",
+        "StaRUG-Ampel 5 Stufen",
+        "Cashflow-Histogramm + Perzentil-Band"
+      ],
+      "naechste_schritte": [
+        "Vite-Projekt aufsetzen",
+        "Demo-Komponente integrieren",
+        "Deployment auf fsa24.de oder Subdomain"
+      ]
+    },
+    "phase_2": {
+      "name": "Login & Persistenz",
+      "features": [
+        "Supabase Auth (Mandant / Steuerberater-Rollen)",
+        "Gespeicherte Simulationsprofile",
+        "Verlaufsvergleich über Zeit"
+      ]
+    },
+    "phase_3": {
+      "name": "Excel-Integration",
+      "features": [
+        "Upload Ertragsprognose-Tabellen (variabel Dieselpreis)",
+        "Automatische Kalibrierung der Verteilungsparameter per MLE",
+        "Historische Ist-Daten als Basis statt Branchen-Durchschnitt",
+        "Sensitivitätsanalyse / Tornado-Chart"
+      ],
+      "hinweis": "Klaus hat verknüpfte Excel-Tabellen mit Diesel-Szenariorechnung — als Upload für MLE-Kalibrierung verwenden"
+    },
+    "phase_4": {
+      "name": "PDF-Gutachten",
+      "features": [
+        "StaRUG-konformes Gutachten als PDF",
+        "Datum, Parameter, Methodik-Nachweis",
+        "Deaktivierte Risiken als Haftungs-Protokoll",
+        "Konvergenznachweis (σ_P Schätzfehler)",
+        "Signaturfeld Mandant"
+      ]
+    }
+  },
+
+  "supabase_schema": {
+    "profiles": "id UUID · firma TEXT · rechtsform TEXT · steuerberater_id UUID",
+    "simulationen": "id UUID · profil_id UUID · params JSONB · aktive_risiken TEXT[] · deaktiviert JSONB[] · ergebnis JSONB · risikoklasse INT · ts TIMESTAMPTZ",
+    "fragenkataloge": "id UUID · profil_id UUID · kategorie TEXT · fragen JSONB · konfiguriert_von UUID",
+    "gutachten": "id UUID · simulation_id UUID · pdf_url TEXT · ts TIMESTAMPTZ"
+  },
+
+  "design": {
+    "farbschema": "Elfenbein (#F7F3ED) · Tiefblau (#1C1C2E) · Messing (#A07830)",
+    "fonts": "Playfair Display (Headlines) · Source Serif 4 (Text) · JetBrains Mono (Code/Zahlen)",
+    "stil": "Präzisionsinstrument + Rechtsdokument — kein Fintech-Glitter",
+    "sprache": "Deutsch"
+  },
+
+  "fertige_dateien": {
+    "README.md": "Vollständige Projektbeschreibung mit Impressum-Platzhalter",
+    "starug-demo-public.jsx": "Vollständige React-Demo (4 Abschnitte, alle Mathematik implementiert)",
+    "starug-risikofrueherkennung.jsx": "Ältere Version (Vorgänger)"
+  },
+
+  "impressum_platzhalter": {
+    "firma": "FSA24 — Versicherungsmakler",
+    "inhaber": "Klaus Arnold (Dipl.-Phys.)",
+    "strasse": "[BITTE ERGÄNZEN]",
+    "plz_ort": "Dresden",
+    "telefon": "[BITTE ERGÄNZEN]",
+    "email": "[BITTE ERGÄNZEN]",
+    "web": "https://www.fsa24.de",
+    "aufsicht": "IHK Dresden · §34d GewO",
+    "ihk_nummer": "[BITTE ERGÄNZEN]",
+    "ust_id": "[BITTE ERGÄNZEN]"
+  },
+
+  "literatur": [
+    "Aitchison & Brown (1957): The Lognormal Distribution",
+    "Black & Scholes (1973): The Pricing of Options and Corporate Liabilities",
+    "Embrechts, McNeil & Straumann (2002): Correlation and Dependence in Risk Management",
+    "Grandell (1991): Aspects of Risk Theory",
+    "Klugman, Panjer, Willmot (2012): Loss Models: From Data to Decisions",
+    "Pindyck (2004): Volatility and Commodity Price Dynamics"
+  ],
+
+  "claude_code_erste_aufgabe": "PRIME-Anweisung für Claude Code im Terminal: Lies diese JSON-Datei, lege die Vite+React+TypeScript Projektstruktur unter /home/obelixx/Dropbox/claude/STARUG-Analyse/starug an, integriere die fertige Demo-Komponente aus starug-demo-public.jsx als src/components/Demo.tsx, richte Tailwind ein, und starte den Dev-Server. Dann fragen ob Supabase-Keys vorhanden."
+}
