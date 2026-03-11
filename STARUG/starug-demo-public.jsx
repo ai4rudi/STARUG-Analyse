@@ -5,33 +5,33 @@ import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip,
 /* ═══════════════════════════════════════════════════════════════
    FONTS
 ═══════════════════════════════════════════════════════════════ */
-const GFONT = `@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;500&display=swap');`;
+const GFONT = `@import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Source+Sans+3:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');`;
 
 /* ═══════════════════════════════════════════════════════════════
-   FARBEN  (Elfenbein · Tiefblau · Messing)
+   FARBEN  (Weiß · Dunkelgrau · Orange — passend zu FSA24)
 ═══════════════════════════════════════════════════════════════ */
 const C = {
-  bg:        "#F7F3ED",
-  bg2:       "#EEE8DF",
-  bg3:       "#E4DDD3",
-  ink:       "#1C1C2E",
-  ink2:      "#3D3D55",
-  ink3:      "#6B6B80",
-  brass:     "#A07830",
-  brass2:    "#C8982A",
-  brass3:    "#E8C060",
+  bg:        "#FFFFFF",
+  bg2:       "#F5F5F8",
+  bg3:       "#EBEDF2",
+  ink:       "#1A2332",
+  ink2:      "#3A4556",
+  ink3:      "#9CA3AF",
+  brass:     "#FF9900",
+  brass2:    "#FFB340",
+  brass3:    "#FFE0A0",
   red:       "#8B1A1A",
   red2:      "#C0392B",
-  orange:    "#C05020",
-  yellow:    "#8B7000",
+  orange:    "#E67E00",
+  yellow:    "#FFD700",
   green:     "#1A5C2A",
   green2:    "#2E7D32",
-  rule:      "#C8B898",
-  shadow:    "rgba(28,28,46,0.08)",
+  rule:      "#D1D5DB",
+  shadow:    "rgba(26,35,50,0.08)",
 };
 
-const SERIF  = "'Source Serif 4', Georgia, serif";
-const DISPLAY= "'Playfair Display', Georgia, serif";
+const SERIF  = "'Source Sans 3', system-ui, sans-serif";
+const DISPLAY= "'Merriweather', Georgia, serif";
 const MONO   = "'JetBrains Mono', 'Courier New', monospace";
 
 /* ═══════════════════════════════════════════════════════════════
@@ -93,11 +93,11 @@ const N   = v=>v.toLocaleString("de-DE");
    AMPEL
 ═══════════════════════════════════════════════════════════════ */
 function ampel(p){
-  if(p<0.05) return {c:C.green,  stufe:"I",   label:"GRÜN",        text:"Kein akuter Handlungsbedarf · Beobachtung aufrechterhalten"};
-  if(p<0.10) return {c:"#4A7C20",stufe:"II",  label:"GELBGRÜN",    text:"Liquiditätspuffer überprüfen · Halbjährliche Neuberechnung"};
-  if(p<0.20) return {c:C.yellow, stufe:"III", label:"GELB",        text:"Frühwarnstufe aktiv · Maßnahmenplan einleiten (StaRUG §2)"};
-  if(p<0.35) return {c:C.orange, stufe:"IV",  label:"ORANGE",      text:"Erhöhte Gefährdung · Restrukturierungsberater hinzuziehen"};
-  return             {c:C.red,   stufe:"V",   label:"ROT – KRITISCH",text:"Insolvenzantragspflicht prüfen · §15a InsO beachten"};
+  if(p<0.05) return {c:C.green,  stufe:"I",   label:"KEINE BESTANDSGEFÄHRDUNG ERKENNBAR",        text:"Fortlaufende Überwachung aufrechterhalten"};
+  if(p<0.10) return {c:"#4A7C20",stufe:"II",  label:"GERINGE GEFÄHRDUNG",    text:"Liquiditätspuffer prüfen · Überwachung intensivieren"};
+  if(p<0.20) return {c:C.yellow, stufe:"III", label:"BESTANDSGEFÄHRDENDE ENTWICKLUNG MÖGLICH",        text:"Geeignete Gegenmaßnahmen einleiten · Überwachungsorgan unterrichten (§1 StaRUG)"};
+  if(p<0.35) return {c:C.orange, stufe:"IV",  label:"BESTANDSGEFÄHRDENDE ENTWICKLUNG WAHRSCHEINLICH",      text:"Unverzüglich Bericht an Überwachungsorgan · Gegenmaßnahmen ergreifen (§1 StaRUG)"};
+  return             {c:C.red,   stufe:"V",   label:"BESTANDSGEFÄHRDUNG AKUT",text:"Insolvenzantragspflicht prüfen · §15a InsO beachten"};
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -448,22 +448,22 @@ export default function App() {
           <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:20,flexWrap:"wrap"}}>
             <div>
               <div style={{fontFamily:MONO,fontSize:10,color:C.brass3,letterSpacing:3,marginBottom:8}}>
-                §1 StaRUG · RISIKOFRÜHERKENNUNGSSYSTEM · ÖFFENTLICHE DEMONSTRATION
+                §1 StaRUG · KRISENFRÜHERKENNUNG · ÖFFENTLICHE DEMONSTRATION
               </div>
               <h1 style={{fontFamily:DISPLAY,fontSize:32,fontWeight:600,lineHeight:1.2,color:C.bg,marginBottom:8}}>
-                Insolvenz-Risikomodell<br/>Transportbranche
+                Krisenfrüherkennung<br/>für Transportbetriebe
               </h1>
               <p style={{fontFamily:SERIF,fontSize:14,color:"#9090A8",lineHeight:1.6,maxWidth:560}}>
-                Stochastische Frühwarnung für GmbH-Geschäftsführer auf Basis mathematisch
-                dokumentierter Verteilungsfunktionen. Methodisch überprüfbar, gerichtsfest dokumentiert.
+                Fortlaufende Überwachung bestandsgefährdender Entwicklungen nach §1 StaRUG.
+                Mathematisch nachvollziehbar, überprüfbar und gerichtsfest dokumentiert.
               </p>
             </div>
             <div style={{background:"#ffffff08",border:`1px solid ${C.brass}44`,borderRadius:4,padding:"16px 20px",minWidth:280,maxWidth:320}}>
               <div style={{fontFamily:MONO,fontSize:9,color:C.brass3,letterSpacing:2,marginBottom:8}}>HAFTUNGSAUSSCHLUSS</div>
               <p style={{fontFamily:SERIF,fontSize:11,color:"#9090A8",lineHeight:1.6,fontStyle:"italic"}}>
-                Dieses Tool stellt kein Beratungsprodukt dar. Es ist ein technisches Werkzeug zur Erfüllung der
-                Dokumentationspflicht nach §1 StaRUG. Die Einspeisung und Validierung der Risikoparameter
-                liegt ausschließlich in der Verantwortung des Mandanten bzw. seiner Steuerberater.
+                Dieses Werkzeug stellt keine Beratung dar. Es unterstützt die Geschäftsleitung bei der
+                fortlaufenden Überwachung bestandsgefährdender Entwicklungen gemäß §1 StaRUG.
+                Die Eingabe und Prüfung aller Parameter liegt ausschließlich beim Anwender.
               </p>
             </div>
           </div>
@@ -774,10 +774,10 @@ export default function App() {
                 <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",flexWrap:"wrap",gap:16}}>
                   <div>
                     <div style={{fontFamily:MONO,fontSize:9,color:C.ink3,letterSpacing:2,marginBottom:6}}>
-                      RISIKOGUTACHTEN NACH §1 STARUG
+                      ERGEBNIS DER KRISENFRÜHERKENNUNG NACH §1 STARUG
                     </div>
                     <div style={{fontFamily:DISPLAY,fontSize:22,color:C.ink,marginBottom:4}}>
-                      Stochastische Insolvenzprognose · Transportbranche
+                      Überwachung bestandsgefährdender Entwicklungen · Transportbranche
                     </div>
                     <div style={{fontFamily:MONO,fontSize:11,color:C.ink3}}>
                       Erstellt: {result.ts} · Simulationen: {N(result.n_sim)} · Zeithorizont: {params.n_jahre} Jahre
@@ -786,17 +786,17 @@ export default function App() {
                       Aktive Risikokategorien: {result.aktiveRisiken.map(k=>RISK_CATS.find(c=>c.id===k)?.label).join(" · ")}
                     </div>
                   </div>
-                  {/* Ampel */}
+                  {/* Bewertung */}
                   <div style={{textAlign:"center",background:am.c+"12",border:`2px solid ${am.c}`,
                     borderRadius:4,padding:"16px 24px",minWidth:200}}>
                     <div style={{fontFamily:MONO,fontSize:9,color:am.c,letterSpacing:3,marginBottom:4}}>
-                      RISIKOKLASSE {am.stufe} · {am.label}
+                      STUFE {am.stufe} · {am.label}
                     </div>
                     <div style={{fontFamily:DISPLAY,fontSize:40,fontWeight:700,color:am.c,lineHeight:1}}>
                       {PCT(result.prob)}
                     </div>
                     <div style={{fontFamily:SERIF,fontSize:10,color:C.ink3,marginTop:4}}>
-                      Insolvenzwahrscheinlichkeit
+                      Wahrscheinlichkeit einer Bestandsgefährdung
                     </div>
                     <div style={{fontFamily:SERIF,fontSize:11,color:am.c,marginTop:8,fontStyle:"italic"}}>
                       {am.text}
@@ -878,7 +878,7 @@ export default function App() {
               {result.deaktiviert.length>0&&(
                 <div style={{background:"#FFF8EE",border:`1px solid ${C.orange}55`,borderRadius:4,padding:16,marginBottom:16}}>
                   <div style={{fontFamily:MONO,fontSize:9,color:C.orange,letterSpacing:2,marginBottom:10}}>
-                    GUTACHTEN-HINWEIS · BEWUSST AUSGEBLENDETE RISIKOKATEGORIEN
+                    HINWEIS · VOM ANWENDER AUSGESCHLOSSENE ENTWICKLUNGEN
                   </div>
                   <p style={{fontFamily:SERIF,fontSize:12,color:C.ink2,lineHeight:1.6,marginBottom:10}}>
                     Die folgenden Risikokategorien wurden durch den Mandanten ausdrücklich deaktiviert und
